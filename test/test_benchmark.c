@@ -162,7 +162,7 @@ static void read_write_test_1(const char *mount_pt, uint32_t iter) {
         fclose(f);
         uint64_t t_end = esp_timer_get_time();
         int fsize = get_file_size(fname);
-        printf("%d bytes written in %lld us\n", fsize, (t_end - t_start));
+        printf("%d bytes written in %" PRIu64 " us\n", fsize, (t_end - t_start));
         t_write += (t_end - t_start);
         n_write += fsize;
     }
@@ -184,7 +184,7 @@ static void read_write_test_1(const char *mount_pt, uint32_t iter) {
 
         fclose(f);
         uint64_t t_end = esp_timer_get_time();
-        printf("%d bytes read in %lld us\n", fsize, (t_end - t_start));
+        printf("%d bytes read in %" PRIu64 " us\n", fsize, (t_end - t_start));
         t_read += (t_end - t_start);
         n_read += fsize;
     }
@@ -204,16 +204,16 @@ static void read_write_test_1(const char *mount_pt, uint32_t iter) {
         snprintf(fname, sizeof(fname), fmt_fn, i);
         unlink(fname);
         uint64_t t_end = esp_timer_get_time();
-        printf("deleted file %d in %lld us\n", i, (t_end - t_start));
+        printf("deleted file %d in %" PRIu64 " us\n", i, (t_end - t_start));
         t_delete += (t_end - t_start);
         n_delete += fsize;
     }
 
     printf("------------\n");
 
-    printf("Total (%d) Write: %lld us\n", n_write, t_write);
-    printf("Total (%d) Read: %lld us\n", n_read, t_read);
-    printf("Total (%d) Delete: %lld us\n", n_delete, t_delete);
+    printf("Total (%d) Write: %" PRIu64 " us\n", n_write, t_write);
+    printf("Total (%d) Read: %" PRIu64 " us\n", n_read, t_read);
+    printf("Total (%d) Delete: %" PRIu64 " us\n", n_delete, t_delete);
     printf("\n");
 }
 
@@ -226,18 +226,18 @@ TEST_CASE("Format", TAG){
     t_start = esp_timer_get_time();
     esp_spiffs_format(NULL);
     t_spiffs = esp_timer_get_time() - t_start;
-    printf("SPIFFS Formatted in %lld us\n", t_spiffs);
+    printf("SPIFFS Formatted in %" PRIu64 " us\n", t_spiffs);
 
     t_start = esp_timer_get_time();
     setup_fat();
     assert(ESP_OK == esp_vfs_fat_spiflash_unmount("/fat", s_wl_handle));
     t_fat = esp_timer_get_time() - t_start;
-    printf("FAT Formatted in %lld us\n", t_fat);
+    printf("FAT Formatted in %" PRIu64 " us\n", t_fat);
 
     t_start = esp_timer_get_time();
     esp_littlefs_format("flash_test");
     t_littlefs = esp_timer_get_time() - t_start;
-    printf("LittleFS Formatted in %lld us\n", t_littlefs);
+    printf("LittleFS Formatted in %" PRIu64 " us\n", t_littlefs);
 
 }
 

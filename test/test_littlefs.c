@@ -18,7 +18,7 @@ TEST_CASE("can initialize LittleFS in erased partition", "[littlefs]")
     test_setup();
     size_t total = 0, used = 0;
     TEST_ESP_OK(esp_littlefs_info(littlefs_test_partition_label, &total, &used));
-    printf("total: %d, used: %d\n", total, used);
+    printf("total: %zu, used: %zu\n", total, used);
     TEST_ASSERT_EQUAL(8192, used); // 2 blocks are used on a fresh filesystem
     test_teardown();
 }
@@ -309,7 +309,7 @@ TEST_CASE("esp_littlefs_info", "[littlefs]")
     size_t total_new = 0, used_new = 0;
     TEST_ESP_OK(esp_littlefs_info(littlefs_test_partition_label, &total_new, &used_new));
 
-    printf("old: %d; new: %d; diff: %d\n", used_og, used_new, used_new-used_og);
+    printf("old: %zu; new: %zu; diff: %zu\n", used_og, used_new, used_new-used_og);
 
     /* total amount of storage shouldn't change */
     TEST_ASSERT_EQUAL_INT(total_og, total_new);
@@ -338,7 +338,7 @@ TEST_CASE("mtime support", "[littlefs]")
 
     struct stat st;
     TEST_ASSERT_EQUAL(0, test_littlefs_stat(filename, &st));
-    printf("mtime=%d\n", (int) st.st_mtime);
+    printf("mtime=%" PRId64 "\n", (int64_t) st.st_mtime);
     TEST_ASSERT(st.st_mtime >= t_before_create);
     TEST_ASSERT(st.st_mtime <= t_after_create);
 
@@ -349,7 +349,7 @@ TEST_CASE("mtime support", "[littlefs]")
     TEST_ASSERT_EQUAL(0, fclose(f));
     time_t t_after_close = time(NULL);
     TEST_ASSERT_EQUAL(0, test_littlefs_stat(filename, &st));
-    printf("mtime=%d\n", (int) st.st_mtime);
+    printf("mtime=%" PRId64 "\n", (int64_t) st.st_mtime);
     time_t append_mtime = st.st_mtime;
     TEST_ASSERT(append_mtime >= t_before_close);
     TEST_ASSERT(append_mtime <= t_after_close);
@@ -360,7 +360,7 @@ TEST_CASE("mtime support", "[littlefs]")
     f = fopen(filename, "r");
     TEST_ASSERT_EQUAL(0, fclose(f));
     TEST_ASSERT_EQUAL(0, test_littlefs_stat(filename, &st));
-    printf("mtime=%d\n", (int) st.st_mtime);
+    printf("mtime=%" PRId64 "\n", (int64_t) st.st_mtime);
     TEST_ASSERT(t_before_close_ro > t_after_close);  // sufficient time has passed for this test to be valid.
     // make sure the st_mtime is the same as bfore
     TEST_ASSERT(st.st_mtime == append_mtime);
@@ -504,7 +504,7 @@ static void test_littlefs_open_max_files(const char* filename_prefix, size_t fil
     assert(files);
     for (size_t i = 0; i < files_count; ++i) {
         char name[32];
-        snprintf(name, sizeof(name), "%s_%d.txt", filename_prefix, i);
+        snprintf(name, sizeof(name), "%s_%zu.txt", filename_prefix, i);
         printf("Opening \"%s\"\n", name);
         TEST_ASSERT_TRUE( heap_caps_check_integrity_all(true) );
         files[i] = fopen(name, "w");
@@ -603,7 +603,7 @@ static void test_littlefs_concurrent_rw(const char* filename_prefix)
 #define TASK_SIZE 4096
     char names[4][64];
     for (size_t i = 0; i < 4; ++i) {
-        snprintf(names[i], sizeof(names[i]), "%s%d", filename_prefix, i + 1);
+        snprintf(names[i], sizeof(names[i]), "%s%zu", filename_prefix, i + 1);
     }
 
     /************************************************
@@ -768,7 +768,7 @@ TEST_CASE("esp_littlefs_info returns used_bytes > total_bytes", "[littlefs]")
 
     char names[7][64];
     for (size_t i = 0; i < 7; ++i) {
-        snprintf(names[i], sizeof(names[i]), littlefs_base_path "/%d", i + 1);
+        snprintf(names[i], sizeof(names[i]), littlefs_base_path "/%zu", i + 1);
         unlink(names[i]);  // Make sure these files don't exist
     }
 
